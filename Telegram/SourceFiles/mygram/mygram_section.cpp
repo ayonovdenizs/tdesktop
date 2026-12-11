@@ -238,10 +238,11 @@ void ShowArchiveBoxImpl(
 			u"Nothing archived yet. Turn on \"Keep deleted messages\" "
 			"or \"Keep original texts of edited messages\" first."_q));
 	} else {
-		for (auto i = entries.rbegin(); i != entries.rend(); ++i) {
+		// Newest first: push() inserts at the front of the deque.
+		for (const auto &entry : entries) {
 			const auto label = layout->add(object_ptr<Ui::FlatLabel>(
 				layout,
-				rpl::single(FormatEntry(*i)),
+				rpl::single(FormatEntry(entry)),
 				st::boxLabel));
 			label->setSelectable(true);
 			Ui::AddSkip(layout, st::boxLittleSkip);
