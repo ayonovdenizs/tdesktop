@@ -86,7 +86,7 @@ Telegram/SourceFiles/settings/sections/settings_main.cpp +14 пункт меню
 Инфраструктура:
 
 ```
-.github/workflows/mygram-linux.yml                     CI-сборка под форк
+.github/workflows/mygram-windows.yml                   ручная сборка под форк
 docs/mygram.md                                         эта документация
 ```
 
@@ -105,33 +105,35 @@ cmake --build out -j$(nproc)
 
 ### CI
 
-Свой workflow — `.github/workflows/mygram-linux.yml`. Он собирает Debug
-в том же контейнере `tdesktop:centos_env`, что и официальный `linux.yml`,
-с `CMAKE_COMPILE_WARNING_AS_ERROR=ON` (то есть любое предупреждение
-ломает сборку — это и есть главная проверка), и заливает бинарник
-артефактом `MyGram-Linux-Debug`.
+В репозитории уже есть `win.yml` (Windows) и `linux.yml` (Rocky Linux):
+они запускаются на каждый пуш и собирают Debug с
+`CMAKE_COMPILE_WARNING_AS_ERROR=ON`. Этого достаточно как проверки —
+любое предупреждение ломает сборку ещё до запуска.
 
-Запуск: вкладка Actions → «MyGram Linux.» → Run workflow, либо любой
-пуш в ветку `arena/**` / `mygram/**`.
+Но у них два неудобства для личной сборки: артефакт живёт один день
+(`retention-days: 1`) и `api_id` не настраивается — по умолчанию
+подставляются тестовые `TDESKTOP_API_TEST=ON` (17349 /
+`344583e4…`), общие для всех сборок tdesktop.
 
-Перед первой сборкой добавь в Settings → Secrets and variables → Actions:
+Поэтому добавлен `.github/workflows/mygram-windows.yml`:
+
+- запускается только вручную (Actions → «MyGram Windows.» → Run workflow);
+- собирает один `Telegram.exe` (x64, Debug), без матрицы из шести джоб;
+- берёт `MYGRAM_API_ID` / `MYGRAM_API_HASH` из секретов, если они есть,
+  иначе откатывается на тестовые;
+- выключает автообновление и отправку крэшей;
+- артефакт `MyGram-Windows-x64-Debug` хранится 30 дней.
+
+Секреты (Settings → Secrets and variables → Actions):
 
 | Secret | Значение |
 |---|---|
 | `MYGRAM_API_ID` | твой `api_id` с <https://my.telegram.org> |
 | `MYGRAM_API_HASH` | твой `api_hash` |
 
-Без этих секретов workflow подставит `-D TDESKTOP_API_TEST=ON`, то есть
-тестовые `api_id=17349` / `api_hash=344583e4…`. Войти с ними можно, но
-они общие для всех сборок tdesktop, поэтому Telegram может ограничивать
-такой логин — для постоянного использования лучше свои ключи.
-
-Автообновление и отправка крэшей в этом workflow выключены
-(`DESKTOP_APP_DISABLE_AUTOUPDATE=ON`, `DESKTOP_APP_DISABLE_CRASH_REPORTS=ON`),
-чтобы собранный под себя клиент ничего не слал наружу.
-
-Официальный `linux.yml` тоже работает, но он гоняет ту же сборку для
-всех веток и не знает про секреты — для форка достаточно своего.
+Для постоянного использования лучше свои ключи: тестовые общие, и
+Telegram может ограничивать такой логин. Свой `api_id` также снимает
+риск, что аккаунт заблокируют за «неофициальный клиент».
 
 ## Что намеренно не сделано
 
