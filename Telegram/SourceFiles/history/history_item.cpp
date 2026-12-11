@@ -67,11 +67,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "main/main_app_config.h"
 #include "main/main_session.h"
-#include "mygram/mygram_settings.h"
 #include "main/main_session_settings.h"
 #include "media/audio/media_audio.h"
 #include "menu/menu_ttl_validator.h"
 #include "mtproto/mtproto_config.h"
+#include "mygram/mygram_settings.h"
 #include "payments/payments_checkout_process.h" // CheckoutProcess::Start.
 #include "payments/payments_non_panel_process.h" // ProcessNonPanelPaymentFormFactory.
 #include "platform/platform_notifications_manager.h"

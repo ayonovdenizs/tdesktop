@@ -80,13 +80,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h" // tr::lng_deleted(tr::now) in user name
 #include "main/main_app_config.h"
 #include "main/main_session.h"
-#include "mygram/mygram_archive.h"
-#include "mygram/mygram_settings.h"
 #include "main/main_session_settings.h"
 #include "mainwidget.h"
 #include "media/audio/media_audio.h"
 #include "media/player/media_player_instance.h" // instance()->play()
 #include "mtproto/mtproto_config.h"
+#include "mygram/mygram_archive.h"
+#include "mygram/mygram_settings.h"
 #include "passport/passport_form_controller.h"
 #include "spellcheck/spellcheck_highlight_syntax.h"
 #include "storage/storage_account.h"
