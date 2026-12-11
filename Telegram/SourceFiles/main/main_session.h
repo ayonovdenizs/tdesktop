@@ -89,6 +89,10 @@ namespace Wallet {
 class Session;
 } // namespace Wallet
 
+namespace MyGram {
+class Archive;
+} // namespace MyGram
+
 namespace Main {
 
 class Account;
@@ -227,6 +231,10 @@ public:
 	[[nodiscard]] SessionSettings &settings() const {
 		return *_settings;
 	}
+
+	[[nodiscard]] MyGram::Archive &mygramArchive() const {
+		return *_mygramArchive;
+	}
 	[[nodiscard]] SendAsPeers &sendAsPeers() const {
 		return *_sendAsPeers;
 	}
@@ -356,6 +364,7 @@ private:
 	const std::unique_ptr<Data::LocationPickers> _locationPickers;
 	const std::unique_ptr<Data::Credits> _credits;
 	const std::unique_ptr<Wallet::Session> _wallet;
+	const std::unique_ptr<MyGram::Archive> _mygramArchive;
 	const std::unique_ptr<Data::PromoSuggestions> _promoSuggestions;
 	const std::unique_ptr<Data::Passkeys> _passkeys;
 	const std::unique_ptr<Settings::FaqSuggestions> _faqSuggestions;

@@ -900,6 +900,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_settings_channel_removed" = "Personal channel removed.";
 "lng_settings_peer_to_peer_about" = "Disabling peer-to-peer will relay all calls through Telegram servers to avoid revealing your IP address, but may decrease audio and video quality.";
 "lng_settings_advanced" = "Advanced";
+
+"lng_settings_mygram" = "MyGram";
 "lng_settings_stickers_emoji" = "Stickers and emoji";
 "lng_settings_packs_selected#one" = "{count} pack selected";
 "lng_settings_packs_selected#other" = "{count} packs selected";

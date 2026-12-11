@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "main/main_app_config.h"
 #include "main/main_session.h"
+#include "mygram/mygram_settings.h"
 #include "main/main_session_settings.h"
 #include "media/audio/media_audio.h"
 #include "menu/menu_ttl_validator.h"
@@ -4916,9 +4917,15 @@ bool HistoryItem::showNotification() const {
 	if (channel && !channel->amIn()) {
 		return false;
 	}
-	return (out() || _history->peer->isSelf())
+	const auto shown = (out() || _history->peer->isSelf())
 		? isFromScheduled()
 		: unread(notificationThread());
+	if (shown && !out() && MyGram::IsMutedText(originalText().text)) {
+		// Local word filter: hide notifications for matching messages,
+		// the message itself stays in the chat.
+		return false;
+	}
+	return shown;
 }
 
 void HistoryItem::markClientSideAsRead() {

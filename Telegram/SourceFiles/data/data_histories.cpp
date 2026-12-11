@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item_helpers.h"
 #include "iv/iv_rich_page.h"
 #include "main/main_session.h"
+#include "mygram/mygram_settings.h"
 #include "window/notifications_manager.h"
 
 namespace Data {
@@ -725,6 +726,25 @@ void Histories::reportPendingDeliveries() {
 
 void Histories::sendReadRequests() {
 	DEBUG_LOG(("Reading: send requests with count %1.").arg(_states.size()));
+	if (!MyGram::SendReadMessages()) {
+		// Ghost mode: drop pending read receipts, so the server never
+		// learns that these messages were looked at.
+		if (!_states.empty()) {
+			DEBUG_LOG(("MyGram: not sending read requests in ghost mode."));
+			_readRequestsTimer.cancel();
+			auto histories = std::vector<not_null<History*>>();
+			histories.reserve(_states.size());
+			for (auto &[history, state] : _states) {
+				state.willReadTill = 0;
+				state.willReadWhen = 0;
+				histories.push_back(history);
+			}
+			for (const auto history : histories) {
+				checkEmptyState(history);
+			}
+		}
+		return;
+	}
 	if (_states.empty()) {
 		return;
 	}

@@ -1958,6 +1958,12 @@ PRIVATE
     mtproto/web_proxy/web_proxy_transport.h
     mtproto/web_proxy/web_proxy_webview.cpp
     mtproto/web_proxy/web_proxy_webview.h
+    mygram/mygram_archive.cpp
+    mygram/mygram_archive.h
+    mygram/mygram_section.cpp
+    mygram/mygram_section.h
+    mygram/mygram_settings.cpp
+    mygram/mygram_settings.h
     overview/overview_checkbox.cpp
     overview/overview_checkbox.h
     overview/overview_layout.cpp

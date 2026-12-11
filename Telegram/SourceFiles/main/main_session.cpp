@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_app_config.h"
 #include "main/main_domain.h"
 #include "main/main_session_settings.h"
+#include "mygram/mygram_archive.h"
 #include "mtproto/mtproto_config.h"
 #include "settings/settings_faq_suggestions.h"
 #include "settings/settings_recent_searches.h"
@@ -142,6 +143,7 @@ Session::Session(
 , _locationPickers(std::make_unique<Data::LocationPickers>())
 , _credits(std::make_unique<Data::Credits>(this))
 , _wallet(std::make_unique<Wallet::Session>(this))
+, _mygramArchive(std::make_unique<MyGram::Archive>(this))
 , _promoSuggestions(std::make_unique<Data::PromoSuggestions>(this, [=] {
 	using State = Data::SetupEmailState;
 	if (_promoSuggestions->setupEmailState() == State::Setup

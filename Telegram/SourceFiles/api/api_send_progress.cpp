@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "history/history.h"
 #include "main/main_session.h"
+#include "mygram/mygram_settings.h"
 
 namespace Api {
 namespace {
@@ -69,6 +70,10 @@ void SendProgressManager::update(
 		|| (peer->isChannel()
 			&& !peer->isMegagroup()
 			&& type != SendProgressType::Speaking)) {
+		return;
+	}
+	if (!MyGram::SendTyping() && type != SendProgressType::Speaking) {
+		// Ghost mode: never tell the peer that we are typing or uploading.
 		return;
 	}
 

@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
 #include "menu/menu_checked_action.h"
+#include "mygram/mygram_section.h"
 #include "settings/cloud_password/settings_cloud_password_input.h"
 #include "settings/sections/settings_advanced.h"
 #include "settings/sections/settings_business.h"
@@ -443,6 +444,19 @@ void BuildSectionButtons(SectionBuilder &builder) {
 		.targetSection = CallsId(),
 		.icon = { &st::menuIconUnmute },
 		.keywords = { u"sessions"_q, u"calls"_q },
+	});
+
+	builder.addSectionButton({
+		.title = rpl::single(u"MyGram"_q),
+		.targetSection = MyGram::SectionId(),
+		.icon = { &st::menuIconStealth },
+		.keywords = {
+			u"mygram"_q,
+			u"ghost"_q,
+			u"privacy"_q,
+			u"archive"_q,
+			u"deleted"_q,
+		},
 	});
 
 	builder.addButton({

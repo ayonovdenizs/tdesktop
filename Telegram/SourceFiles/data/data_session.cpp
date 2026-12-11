@@ -80,6 +80,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h" // tr::lng_deleted(tr::now) in user name
 #include "main/main_app_config.h"
 #include "main/main_session.h"
+#include "mygram/mygram_archive.h"
+#include "mygram/mygram_settings.h"
 #include "main/main_session_settings.h"
 #include "mainwidget.h"
 #include "media/audio/media_audio.h"
@@ -3171,6 +3173,9 @@ void Session::updateEditedMessage(const MTPMessage &data) {
 		Reactions::CheckUnknownForUnread(this, data);
 		return;
 	}
+	if (MyGram::KeepEditedMessages()) {
+		session().mygramArchive().addEdited(existing);
+	}
 	if (existing->isLocalUpdateMedia() && data.type() == mtpc_message) {
 		updateExistingMessage(data.c_message());
 	}
@@ -3451,12 +3456,16 @@ void Session::processMessagesDeleted(
 		return;
 	}
 
+	const auto keepDeleted = MyGram::KeepDeletedMessages();
 	auto toDestroy = std::vector<not_null<HistoryItem*>>();
 	auto historiesToCheck = base::flat_set<not_null<History*>>();
 	for (const auto &messageId : data) {
 		const auto i = list ? list->find(messageId.v) : Messages::iterator();
 		if (list && i != list->end()) {
 			const auto history = i->second->history();
+			if (keepDeleted) {
+				session().mygramArchive().addDeleted(i->second);
+			}
 			history->rememberDeletedMessage(messageId.v);
 			toDestroy.push_back(i->second);
 			historiesToCheck.emplace(history);
@@ -3479,11 +3488,15 @@ void Session::processMessagesDeleted(
 
 void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
 	Tgw::ClearNonChannelStorage(_session, data);
+	const auto keepDeleted = MyGram::KeepDeletedMessages();
 	auto toDestroy = std::vector<not_null<HistoryItem*>>();
 	auto historiesToCheck = base::flat_set<not_null<History*>>();
 	for (const auto &messageId : data) {
 		if (const auto item = nonChannelMessage(messageId.v)) {
 			const auto history = item->history();
+			if (keepDeleted) {
+				session().mygramArchive().addDeleted(item);
+			}
 			toDestroy.push_back(item);
 			historiesToCheck.emplace(history);
 		}
