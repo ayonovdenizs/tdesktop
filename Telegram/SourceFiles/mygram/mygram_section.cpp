@@ -41,7 +41,7 @@ constexpr auto kMaxPreviewChars = 400;
 
 [[nodiscard]] QString FormatEntry(const ArchivedMessage &entry) {
 	const auto name = QString::fromUtf8(entry.peerName);
-	return u"%1 — %2 (%3)\n%4"_q
+	return u"%1 - %2 (%3)\n%4"_q
 		.arg(name.isEmpty() ? u"Unknown"_q : name)
 		.arg(entry.date.toString(u"dd.MM.yyyy HH:mm"_q))
 		.arg(entry.edited ? u"edited"_q : u"deleted"_q)
