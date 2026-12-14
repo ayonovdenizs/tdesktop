@@ -145,7 +145,6 @@ jobs:
 
           ccache -z
 
-          set +e
           docker run --rm \
           -u $(id -u) \
           -v $PWD:/usr/src/tdesktop \
@@ -161,22 +160,7 @@ jobs:
           -D TDESKTOP_API_TEST=ON \
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF \
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=OFF \
-          $DEFINE 2>&1 | tee build.log
-          STATUS=${PIPESTATUS[0]}
-
-          # Surface diagnostics as annotations: the raw log lives in blob
-          # storage that is not reachable from every environment.
-          grep -aE "error:|warning:" build.log \
-            | grep -avE "^--|ccache|Package .* found" \
-            | sed 's/\r$//' \
-            | sort -u \
-            | head -50 \
-            | while IFS= read -r line; do
-                clean=$(printf '%s' "$line" | cut -c1-800 | sed 's/%/%25/g')
-                echo "::error::${clean}"
-              done
-
-          exit $STATUS
+          $DEFINE
 
       - name: Count ccache misses.
         id: ccache-stats
