@@ -61,7 +61,7 @@ void Archive::load() {
 		return;
 	}
 	_loaded = true;
-	const auto file = QFile(filePath());
+	auto file = QFile(filePath());
 	if (!file.open(QIODevice::ReadOnly)) {
 		return;
 	}
