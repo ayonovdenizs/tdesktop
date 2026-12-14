@@ -86,19 +86,24 @@ jobs:
           nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
           nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
 
+      # Same keys as win.yml on purpose: the fork's own runs should reuse
+      # the libraries and ThirdParty that the official Windows workflow has
+      # already built and cached, instead of rebuilding them from scratch.
       - name: ThirdParty cache.
+        id: cache-third-party
         uses: actions/cache@v4
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: ${{ runner.OS }}-${{ runner.arch }}-mygram-third-party-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ runner.arch }}-mygram-third-party-
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-${{ runner.arch }}-third-party-
 
       - name: Libraries cache.
+        id: cache-libs
         uses: actions/cache@v4
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-x64-mygram-libs-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-x64-mygram-libs-
+          key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-x64-libs-
 
       - name: Libraries.
         run: |
