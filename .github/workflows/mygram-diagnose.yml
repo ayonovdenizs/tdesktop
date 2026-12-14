@@ -4,7 +4,9 @@ name: MyGram diagnose.
 # annotations, because the raw job log is not reachable from everywhere.
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
 
 jobs:
 
