@@ -125,6 +125,7 @@ jobs:
           echo "TDESKTOP_BUILD_API=$API" >> $GITHUB_ENV
 
       - name: Configure and build.
+        shell: cmd
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
 
@@ -136,13 +137,38 @@ jobs:
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+          if errorlevel 1 exit /b 1
 
-          cmake --build ..\out --config Debug --parallel
+          cmake --build ..\out --config Debug --parallel > build.log 2>&1
+          set BUILD_STATUS=%errorlevel%
+          type build.log
+
+          if not "%BUILD_STATUS%"=="0" (
+            echo Build failed with exit code %BUILD_STATUS%.
+            exit /b %BUILD_STATUS%
+          )
 
           if not exist ..\out\Debug\Telegram.exe (
             echo Build error, Telegram.exe does not exist.
             exit /b 1
           )
+
+      # The raw job log lives in blob storage that is not reachable from
+      # every environment, so repeat the compiler diagnostics as annotations.
+      - name: Surface compiler errors.
+        if: failure()
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\build.log"
+          if (!(Test-Path $log)) { Write-Host "no build.log"; exit 0 }
+          $lines = Get-Content $log |
+            Where-Object { $_ -match "error C\d+|error LNK\d+|fatal error|: error:|warning C\d+" } |
+            Select-Object -Unique -First 40
+          foreach ($line in $lines) {
+            $clean = $line.Substring(0, [Math]::Min(800, $line.Length))
+            Write-Host "::error::$clean"
+          }
+          Write-Host "total diagnostic lines: $($lines.Count)"
 
       - name: Move artifact.
         run: |
