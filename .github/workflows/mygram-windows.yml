@@ -4,14 +4,18 @@ name: MyGram Windows.
 # same way as the official win.yml but with your own api_id / api_hash and a
 # longer-lived artifact, so you do not have to dig through the matrix runs.
 #
-# Run it manually from the Actions tab.
+# Runs on pushes that touch Telegram/ sources and can also be started by hand
+# from the Actions tab once the workflow exists on the default branch.
 
 on:
   workflow_dispatch:
-
-# Deliberately manual only: the official win.yml already builds Telegram.exe
-# for every push (Debug, warnings as errors), so this workflow exists just to
-# produce a keepable artifact with your own api_id / api_hash.
+  push:
+    branches:
+      - 'arena/**'
+      - 'mygram/**'
+    paths:
+      - 'Telegram/**'
+      - '.github/workflows/mygram-windows.yml'
 
 jobs:
 

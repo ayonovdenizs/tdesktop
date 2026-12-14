@@ -86,43 +86,41 @@ Telegram/SourceFiles/settings/sections/settings_main.cpp +14 пункт меню
 Инфраструктура:
 
 ```
-.github/workflows/mygram-windows.yml                   ручная сборка под форк
+.github/workflows/mygram-windows.yml                   сборка под форк
 docs/mygram.md                                         эта документация
 ```
 
-## Сборка
+## Сборка (Windows)
 
-В песочнице собрать нельзя (нет Qt и зависимостей), проверено только
-статически, сверяясь с реальными заголовками `lib_ui`/`lib_base`.
+Песочница собирать не умеет (нет Qt/MSVC), код сверялся статически по
+заголовкам `lib_ui`/`lib_base`/`lib_rpl`.
 
-Локально:
+Собирается в репозитории одним из двух способов.
 
-```bash
-# Linux
-cmake -B out -D CMAKE_BUILD_TYPE=Release
-cmake --build out -j$(nproc)
-```
+### Обычный `win.yml`
 
-### CI
+Он уже есть в апстриме и запускается на каждый пуш: шесть джоб
+(архитектуры x64/x64_x86/arm64 × обычный/Ninja), Debug,
+`CMAKE_COMPILE_WARNING_AS_ERROR=ON`, то есть любое предупреждение ломает
+сборку. Артефакт `Telegram <arch>` живёт один день и собирается с
+`TDESKTOP_API_TEST=ON` (общие тестовые `api_id=17349` /
+`api_hash=344583e4…`).
 
-В репозитории уже есть `win.yml` (Windows) и `linux.yml` (Rocky Linux):
-они запускаются на каждый пуш и собирают Debug с
-`CMAKE_COMPILE_WARNING_AS_ERROR=ON`. Этого достаточно как проверки —
-любое предупреждение ломает сборку ещё до запуска.
+Это основной способ проверить, что код компилируется: смотреть
+Actions → «Windows.» → нужная джоба → «Telegram Desktop build».
 
-Но у них два неудобства для личной сборки: артефакт живёт один день
-(`retention-days: 1`) и `api_id` не настраивается — по умолчанию
-подставляются тестовые `TDESKTOP_API_TEST=ON` (17349 /
-`344583e4…`), общие для всех сборок tdesktop.
+### Свой `mygram-windows.yml`
 
-Поэтому добавлен `.github/workflows/mygram-windows.yml`:
+Добавлен, потому что у `win.yml` есть два неудобства для личной сборки:
+однодневный артефакт и отсутствие своих `api_id`/`api_hash`.
 
-- запускается только вручную (Actions → «MyGram Windows.» → Run workflow);
-- собирает один `Telegram.exe` (x64, Debug), без матрицы из шести джоб;
-- берёт `MYGRAM_API_ID` / `MYGRAM_API_HASH` из секретов, если они есть,
-  иначе откатывается на тестовые;
-- выключает автообновление и отправку крэшей;
-- артефакт `MyGram-Windows-x64-Debug` хранится 30 дней.
+- одна джоба вместо шести: `Telegram.exe`, x64, Debug;
+- берёт `MYGRAM_API_ID` / `MYGRAM_API_HASH` из секретов, если они заданы,
+  иначе подставляет `TDESKTOP_API_TEST=ON`;
+- автообновление и отправка крэшей выключены;
+- артефакт `MyGram-Windows-x64-Debug` хранится 30 дней;
+- запускается на пуш, который трогает `Telegram/**` или сам файл, а также
+  вручную из Actions.
 
 Секреты (Settings → Secrets and variables → Actions):
 
@@ -133,7 +131,15 @@ cmake --build out -j$(nproc)
 
 Для постоянного использования лучше свои ключи: тестовые общие, и
 Telegram может ограничивать такой логин. Свой `api_id` также снимает
-риск, что аккаунт заблокируют за «неофициальный клиент».
+риск претензий за «неофициальный клиент».
+
+Сборка вручную (MSVC + Qt из `docs/building-win.md`):
+
+```bat
+cd Telegram
+configure.bat x64 -D TDESKTOP_API_TEST=ON
+cmake --build ..\out --config Debug --parallel
+```
 
 ## Что намеренно не сделано
 
